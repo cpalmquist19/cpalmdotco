@@ -349,8 +349,8 @@ export default function Home() {
             <span className="text-accent">Let&rsquo;s fix it.</span>
           </h2>
           <p className="mb-9 text-[15px] text-muted">
-            Caleb Palmquist &middot; Indian Trail, NC (Remote) &middot; Available for Senior/Staff
-            roles &amp; high-stakes systems work
+            Caleb Palmquist &middot; Indian Trail, NC (Remote) &middot; QA automation, AI systems
+            &amp; the hard problems in between
           </p>
 
           <div className="mb-[72px] flex flex-wrap items-center justify-center gap-3.5">
