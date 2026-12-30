@@ -59,6 +59,9 @@ export default function nextConfig(phase: string): NextConfig {
   return {
     // Let devices on the LAN (phone, other PC) hydrate and use HMR in `next dev`.
     allowedDevOrigins: ["192.168.*.*"],
+    experimental: {
+      agentUpgrade: "security",
+    },
     // Disabled to rule out stale pages during dev; re-enable if not the cause.
     // cacheComponents: true,
     // partialPrefetching: true,
