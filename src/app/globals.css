@@ -1,42 +1,153 @@
 @import "tailwindcss";
 
 /*
- * The site's palette. Each name becomes Tailwind classes, so bg-surface, text-accent-soft and border-accent/30 all work,
- * and a color is changed here once. src/lib/og-card.tsx draws the link-preview card outside Tailwind and repeats a few
- * of these by hand, so keep it in step.
+ * Concept D ("Pitch Deck Narrative") palette.
+ * Keeps every existing semantic Tailwind alias (--color-night, --color-surface, --color-accent,
+ * --color-accent-soft, --color-cta, --color-muted, --color-faint) so subpages (/experience, /skills,
+ * /projects/[slug]) and BEAM-E share crisp contrast automatically.
  */
 @theme {
-  /* The page behind everything */
-  --color-night: #070b1a;
-  /* Panels, menus and cards, usually at some opacity over the page */
-  --color-surface: #0e1428;
-  /* The brand blue, for borders, tints and scrollbars */
-  --color-accent: #4f86f0;
-  /* A light blue for text and outlines on dark surfaces */
-  --color-accent-soft: #9cc3ff;
-  /* The orange call to action, its hover, and the dark text that sits on it */
-  --color-cta: #f5a25d;
-  --color-cta-hover: #f8b67d;
-  --color-cta-ink: #1a0f05;
-  /* Secondary and tertiary text */
-  --color-muted: #b6c2d8;
-  --color-faint: #9fb0cc;
-}
-
-/* A slim scrollbar in the accent blue, for the panels that scroll */
-@utility thin-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-accent) 45%, transparent) transparent;
+  --color-night: #080b14;
+  --color-night-deep: #05070e;
+  --color-surface: #0e1322;
+  --color-accent: #66d9ff;
+  --color-accent-soft: #e6f1ff;
+  --color-gold: #ffd166;
+  --color-cta: #e6f1ff;
+  --color-cta-hover: #ffffff;
+  --color-cta-ink: #080b14;
+  --color-muted: #bdcae0;
+  --color-faint: #8c9dba;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+/* A slim scrollbar in the accent cyan, for the panels that scroll */
+@utility thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-accent) 40%, transparent) transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-night);
+  color: #eef4ff;
+  overflow-x: clip;
 }
 
 /* The site is dark in every color scheme. The body color is what shows past the page edge when a phone overscrolls */
 body {
   background: var(--color-night);
-  color: white;
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  color: #eef4ff;
+  font-family: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes signal-travel {
+  0% {
+    left: -24%;
+  }
+  100% {
+    left: 102%;
+  }
+}
+
+.pd-pulse-dot {
+  animation: pulse-dot 2.8s ease-in-out infinite;
+}
+
+.pd-halo-breathe {
+  animation: halo-breathe 5.6s ease-in-out infinite;
+}
+
+.pd-spin-cw {
+  transform-origin: center;
+  animation: spin-cw 64s linear infinite;
+}
+
+.pd-spin-ccw {
+  transform-origin: center;
+  animation: spin-ccw 44s linear infinite;
+}
+
+.pd-spin-cw-slow {
+  transform-origin: center;
+  animation: spin-cw 50s linear infinite;
+}
+
+.pd-spin-ccw-slow {
+  transform-origin: center;
+  animation: spin-ccw 72s linear infinite;
+}
+
+.pd-signal-beam::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -25%;
+  width: 24%;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #66d9ff, #ffd166, transparent);
+  box-shadow: 0 0 16px rgba(102, 217, 255, 0.8);
+  animation: signal-travel 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-pulse-dot,
+  .pd-halo-breathe,
+  .pd-spin-cw,
+  .pd-spin-ccw,
+  .pd-spin-cw-slow,
+  .pd-spin-ccw-slow,
+  .pd-signal-beam::after {
+    animation: none !important;
+  }
 }

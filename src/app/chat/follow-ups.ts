@@ -1,7 +1,15 @@
 import type { Message } from "./types";
 
-// Follow-up questions offered after a reply, grouped by topic. Each one must be answerable from src/content (relay.ts, cpalmdev.ts, quark.ts, resume.ts); check there before adding one, or the chat will answer "I don't know"
+// Follow-up questions offered after a reply, grouped by topic. Each one must be answerable from src/content (lenses.ts, relay.ts, cpalmdev.ts, quark.ts, resume.ts); check there before adding one, or the chat will answer "I don't know"
 const FOLLOW_UPS = [
+  {
+    match: /\b(?:lens(?:es)?|euclid|gaia|einstein|quasar|zenodo|astronomy|space|logan)/g,
+    prompts: [
+      "How did Caleb validate the 21 gravitational lenses?",
+      "What are the 4 flagship lens candidates?",
+      "How does the space discovery connect to Caleb's AI work?",
+    ],
+  },
   {
     // Each starts at a word boundary, so "eval" matches "evals" but not "retrieval"
     match: /\b(?:relay|eval|harness|agent|sandbox)/g,

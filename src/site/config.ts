@@ -1,6 +1,7 @@
 // Site-wide links and the navigation. The nav is data so the desktop pill, the mobile row and any
 // future footer all render from one list, and the active state is derived from the route.
 
+export const EMAIL = "cpalmquist19@gmail.com";
 export const GITHUB_URL = "https://github.com/cpalmquist19";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/calebfrommaine";
 
@@ -9,7 +10,7 @@ export const SITE_URL = "https://www.cpalm.dev";
 export const SITE_NAME = "Caleb Palmquist";
 export const SITE_TITLE = "Caleb Palmquist | AI Quality Engineer";
 export const SITE_DESCRIPTION =
-  "AI quality engineer who builds and evaluates LLM agents. Browse my projects and experience, or ask BEAM-E, a live AI assistant, about my work.";
+  "Senior engineer and AI quality specialist automating production QA, stress-testing AI agents, and co-discovering 21 new strong gravitational lenses in ESA Euclid & Gaia data.";
 
 export type NavItem =
   // A page of this site. `paths` are the routes it is active on, where a path also covers its children ("/projects" covers "/projects/relay")

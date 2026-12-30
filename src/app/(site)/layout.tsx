@@ -1,80 +1,68 @@
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { LINKEDIN_URL } from "@/site/config";
 import { ChatPanel } from "../chat/chat-panel";
+import { StarfieldCanvas } from "../pitch-deck/starfield-canvas";
 import { SiteNav } from "../site-nav";
 
 /**
- * The shell every page of the site shares: background, header with the nav, and BEAM-E. Only the left column changes
- * from route to route (the home page's hero and projects, a project's write-up, experience, skills), so navigating
- * never remounts the chat and a conversation survives it.
- *
- * Pages supply grid items for `main`. On xl the grid is one screen tall: the left column is a hero row over a flexible
- * row, with the chat spanning both; a page with a single `View` takes both rows.
+ * Full-width Concept D ("Pitch Deck Narrative") shell shared by every route:
+ * ambient radial nebula wash, continuous 60fps starfield Canvas backdrop, sleek sticky header,
+ * full-width <main> (centered subpage panels via <View>), and a single persistent floating <ChatPanel />
+ * mounted once so live /api/chat conversations survive route navigations.
  */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden bg-night font-sans text-white xl:flex xl:h-dvh xl:min-h-[600px] xl:flex-col">
-      {/* Full-bleed mountain background, with a soft scrim so the copy on the left and the nav stay readable */}
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-night font-sans text-[#eef4ff]">
+      {/* Ambient cosmic radial wash (transparent over body #080B14 so starfield sits visibly above it) */}
       <div
         aria-hidden="true"
-        style={{ backgroundImage: `url(${asset("/distance.jpg")})` }}
-        className="absolute inset-0 -z-10 bg-cover bg-center"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_84%_56%_at_50%_6%,rgba(64,118,210,0.24),transparent_66%),radial-gradient(ellipse_68%_42%_at_50%_54%,rgba(255,209,102,0.065),transparent_70%),radial-gradient(ellipse_72%_48%_at_78%_82%,rgba(102,217,255,0.095),transparent_68%)]"
       />
+      <StarfieldCanvas />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,11,26,0.7)_0%,rgba(7,11,26,0.25)_55%,rgba(7,11,26,0.4)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-night/70 to-transparent"
+        className="pointer-events-none fixed inset-0 z-[2] bg-[radial-gradient(ellipse_95%_90%_at_50%_45%,transparent_56%,rgba(3,5,10,0.58)_100%)]"
       />
 
-      <header className="relative z-20 mx-auto flex w-full max-w-[1480px] shrink-0 items-center justify-between gap-6 px-6 py-5 sm:px-10 lg:px-16">
-        <Link
-          href="/"
-          className="flex items-center gap-3 whitespace-nowrap rounded-full text-lg font-semibold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
-        >
-          <span className="size-10 shrink-0 overflow-hidden rounded-full bg-slate-700 ring-2 ring-white/15">
-            <Image
-              src={asset("/caleb_headshot.jpg")}
-              alt=""
-              width={80}
-              height={80}
-              className="size-full origin-[50%_30%] scale-[1.35] object-cover"
-            />
-          </span>
-          Caleb Palmquist
-        </Link>
+      {/* Sticky frosted minimal header */}
+      <header className="sticky top-0 z-40 h-16 w-full shrink-0 border-b border-[#bed7ff]/10 bg-night/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-full w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-7">
+          <Link
+            href="/"
+            className="group inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full text-sm font-semibold tracking-[-0.01em] text-accent-soft transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          >
+            <span className="size-9 shrink-0 overflow-hidden rounded-full bg-surface ring-2 ring-white/20 shadow-[0_0_16px_rgba(102,217,255,0.18)] transition group-hover:ring-gold/60">
+              <Image
+                src={asset("/caleb_headshot.jpg")}
+                alt=""
+                width={72}
+                height={72}
+                className="size-full origin-[50%_30%] scale-[1.35] object-cover"
+              />
+            </span>
+            <span>Caleb Palmquist</span>
+          </Link>
 
-        <SiteNav variant="bar" />
+          <SiteNav variant="bar" />
 
-        {/* The full nav is hidden below md, where it drops to a row under the header, so keep the main call to action reachable */}
-        <a
-          href={LINKEDIN_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-full bg-cta px-4 py-2 text-sm font-semibold text-cta-ink transition-colors hover:bg-cta-hover md:hidden"
-        >
-          Contact
-        </a>
+          <Link
+            href="/#contact"
+            className="shrink-0 whitespace-nowrap rounded-full bg-cta px-4 py-2 text-[13px] font-semibold text-cta-ink transition duration-200 hover:-translate-y-px hover:bg-cta-hover hover:shadow-[0_8px_24px_rgba(102,217,255,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Work With Me
+          </Link>
+        </div>
       </header>
 
-      <div className="relative z-20 mx-auto w-full max-w-[1480px] shrink-0 md:hidden">
+      <div className="relative z-30 mx-auto w-full max-w-[1180px] shrink-0 pt-2.5 md:hidden">
         <SiteNav variant="row" />
       </div>
 
-      <main className="mx-auto grid w-full max-w-[1480px] gap-12 px-6 pb-16 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:px-16 lg:pt-10 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_480px] xl:grid-rows-[auto_minmax(0,1fr)] xl:gap-x-14 xl:gap-y-[clamp(1rem,3dvh,2rem)] xl:pb-[clamp(1rem,3dvh,2rem)] xl:pt-0">
-        {children}
+      <main className="relative z-10 flex w-full flex-1 flex-col">{children}</main>
 
-        {/* Assistant: beside the page's content on wide screens, below it on small ones (order 2, between the hero and projects on the home page) */}
-        <div className="max-lg:order-2 lg:col-start-2 lg:row-start-1 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0">
-          <div className="xl:h-full">
-            <ChatPanel className="xl:h-full" />
-          </div>
-        </div>
-      </main>
+      {/* Persistent floating BEAM-E drawer (closed pill by default, survives route changes) */}
+      <ChatPanel />
     </div>
   );
 }

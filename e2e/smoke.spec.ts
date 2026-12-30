@@ -43,20 +43,56 @@ const push = (page: Page, text: string) =>
   page.evaluate((t) => (window as unknown as { __push: (text: string) => void }).__push(t), text);
 const end = (page: Page) => page.evaluate(() => (window as unknown as { __end: () => void }).__end());
 
+const launcher = (page: Page) => page.getByRole("button", { name: "Ask BEAM-E", exact: true });
+const drawer = (page: Page) => page.getByRole("complementary", { name: "Ask me about Caleb" });
 const composer = (page: Page) => page.getByRole("textbox", { name: "Type a question" });
 
+async function openChat(page: Page) {
+  if (!(await drawer(page).isVisible())) {
+    await launcher(page).click();
+  }
+  await expect(drawer(page)).toBeVisible();
+}
+
 async function ask(page: Page, text: string) {
+  await openChat(page);
   await composer(page).fill(text);
   await composer(page).press("Enter");
 }
 
 test.describe("pages", () => {
-  test("home shows the hero, the chat and the featured projects", async ({ page }) => {
+  test("home shows the Concept D hero, real Euclid images, locked copy, closed BEAM-E launcher, and no phone number", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Better tools.");
-    await expect(page.getByRole("complementary", { name: "Ask me about Caleb" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "cpalm.dev: read the write-up" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Relay: read the write-up" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("I find what");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("everyone else missed.");
+
+    // Locked 17 / 18 validation copy (#45)
+    await expect(page.getByText("Known lenses still caught", { exact: true })).toBeVisible();
+    await expect(page.getByText(/94\.4%\s*[—–-]\s*zero false alarms without rejecting everything\./)).toBeVisible();
+
+    // No phone number anywhere in the rendered DOM
+    await expect(page.locator("body")).not.toContainText("980-233-0068");
+
+    // Closed-by-default floating BEAM-E launcher
+    await expect(launcher(page)).toBeVisible();
+    await expect(drawer(page)).toBeHidden();
+
+    // Inline project write-up links in Beat 02
+    await expect(page.getByRole("link", { name: "Relay" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "cpalm.dev & BEAM-E" })).toBeVisible();
+
+    // All images on home load cleanly with zero video elements
+    const imgs = await page.locator("img").evaluateAll((els) =>
+      els.map((el) => ({
+        src: el.getAttribute("src"),
+        ok: (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0,
+      })),
+    );
+    expect(imgs.length).toBeGreaterThanOrEqual(4);
+    expect(imgs.every((i) => i.ok)).toBe(true);
+    await expect(page.locator("video")).toHaveCount(0);
   });
 
   test("Experience and Skills open from the nav", async ({ page }) => {
@@ -74,14 +110,12 @@ test.describe("pages", () => {
 
   test("project pages step with [ and ], and Escape goes back", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "cpalm.dev: read the write-up" }).click();
+    await page.getByRole("link", { name: "cpalm.dev & BEAM-E" }).click();
     await expect(page).toHaveURL(/\/projects\/cpalm-dev$/);
     await expect(page.getByRole("heading", { level: 1, name: "cpalm.dev" })).toBeVisible();
 
     // The view takes focus when it opens, so the keys work without clicking anywhere first
     await expect(page.locator("[data-view]")).toBeFocused();
-    // One press each, straight after the page changes. Views used to ignore keys for about half a second while a
-    // transition ran (an immediate press was dropped in 9 of 12 runs), so this also guards against that coming back
     await page.keyboard.press("]");
     await expect(page).toHaveURL(/\/projects\/relay$/);
     await expect(page.getByRole("heading", { level: 1, name: "Relay" })).toBeVisible();
@@ -95,6 +129,25 @@ test.describe("pages", () => {
 });
 
 test.describe("chat", () => {
+  test("opening the drawer shows BEAM-E avatar with zero video elements and Escape closes it", async ({ page }) => {
+    await page.goto("/");
+    await expect(drawer(page)).toBeHidden();
+
+    await launcher(page).click();
+    await expect(drawer(page)).toBeVisible();
+
+    const avatar = drawer(page).getByRole("img", { name: "BEAM-E" });
+    await expect(avatar).toBeVisible();
+    await expect
+      .poll(() => avatar.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0))
+      .toBe(true);
+    await expect(page.locator("video")).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(drawer(page)).toBeHidden();
+    await expect(launcher(page)).toBeVisible();
+  });
+
   test("streams a reply, renders its Markdown and sends the thread with each message", async ({ page }) => {
     const requests = await mockChat(page);
     await page.goto("/");
@@ -119,23 +172,28 @@ test.describe("chat", () => {
   test("a suggestion chip sends its question", async ({ page }) => {
     const requests = await mockChat(page);
     await page.goto("/");
+    await openChat(page);
 
-    await page.getByRole("button", { name: "What does Relay do, and why did Caleb build it?" }).click();
+    await page.getByRole("button", { name: "How did Caleb discover 21 new gravitational lenses?" }).click();
     await expect.poll(() => requests.length).toBe(1);
-    expect(requests[0].messages[0].content).toBe("What does Relay do, and why did Caleb build it?");
+    expect(requests[0].messages[0].content).toBe("How did Caleb discover 21 new gravitational lenses?");
   });
 
-  test("a project page's Ask BEAM-E button sends that project's question", async ({ page }) => {
+  test("a project page's Ask BEAM-E button opens the drawer and sends that project's question", async ({ page }) => {
     const requests = await mockChat(page);
     await page.goto("/projects/relay");
+    await expect(drawer(page)).toBeHidden();
 
     await page.getByRole("button", { name: "Ask BEAM-E about Relay" }).click();
+    await expect(drawer(page)).toBeVisible();
     await expect.poll(() => requests.length).toBe(1);
     expect(requests[0].messages[0].content).toBe("What is Relay, and what did its latest evals find?");
     await expect(page.getByRole("log")).toContainText("What is Relay, and what did its latest evals find?");
     await expect(page.getByRole("log")).toContainText("Caleb built Relay");
 
     // The next project's button adds to the same conversation instead of starting a new one
+    await page.getByRole("button", { name: "Close BEAM-E chat" }).click();
+    await page.locator("[data-view]").focus();
     await page.keyboard.press("[");
     await expect(page).toHaveURL(/\/projects\/cpalm-dev$/);
     await page.getByRole("button", { name: "Ask BEAM-E about cpalm.dev" }).click();
@@ -146,6 +204,7 @@ test.describe("chat", () => {
   test("the model picker changes the model that is sent", async ({ page }) => {
     const requests = await mockChat(page);
     await page.goto("/");
+    await openChat(page);
 
     await page.getByRole("button", { name: /^Model:/ }).click();
     await page.getByRole("menuitemradio", { name: /GPT 5\.6 Luna/ }).click();
@@ -251,8 +310,10 @@ test.describe("chat", () => {
     const reply = page.getByRole("log").locator("strong", { hasText: "Relay" });
     await expect(reply).toBeVisible();
 
-    await page.getByRole("link", { name: "cpalm.dev: read the write-up" }).click();
+    await page.getByRole("button", { name: "Close BEAM-E chat" }).click();
+    await page.getByRole("link", { name: "cpalm.dev & BEAM-E" }).click();
     await expect(page).toHaveURL(/\/projects\/cpalm-dev$/);
+    await openChat(page);
     await expect(reply).toBeVisible();
   });
 });
@@ -281,20 +342,26 @@ test.describe("menus", () => {
     await expect(resume).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("a click outside closes the resume menu and the model picker", async ({ page }) => {
+  test("a click outside closes the resume menu and Escape closes the model picker before the drawer", async ({ page }) => {
     await page.goto("/");
 
     const resume = page.getByRole("button", { name: "Resume" });
     await resume.click();
     await expect(resume).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("heading", { level: 1 }).click();
+    // Click clearly outside the centered header dropdown menu
+    await page.getByText("In production software.").click();
     await expect(resume).toHaveAttribute("aria-expanded", "false");
 
+    await openChat(page);
     const picker = page.getByRole("button", { name: /^Model:/ });
     await picker.click();
     await expect(picker).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(picker).toHaveAttribute("aria-expanded", "false");
+    await expect(drawer(page)).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(drawer(page)).toBeHidden();
   });
 });
 
@@ -338,7 +405,7 @@ test.describe("sharing and missing pages", () => {
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-      await expect(page.getByRole("complementary", { name: "Ask me about Caleb" })).toBeVisible();
+      await expect(launcher(page)).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
     });
   }
@@ -350,19 +417,17 @@ test.describe("sharing and missing pages", () => {
   });
 });
 
-test.describe("BEAM-E video", () => {
-  test("plays for most visitors", async ({ page }) => {
+test.describe("BEAM-E reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("launcher and avatar work with zero video elements", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("video")).toHaveCount(1);
-  });
+    await expect(launcher(page)).toBeVisible();
+    await expect(page.locator("video")).toHaveCount(0);
 
-  test.describe("when the visitor prefers reduced motion", () => {
-    test.use({ reducedMotion: "reduce" });
-
-    test("shows the still image and never loads a video", async ({ page }) => {
-      await page.goto("/");
-      await expect(page.getByRole("complementary", { name: "Ask me about Caleb" })).toBeVisible();
-      await expect(page.locator("video")).toHaveCount(0);
-    });
+    await launcher(page).click();
+    await expect(drawer(page)).toBeVisible();
+    await expect(drawer(page).getByRole("img", { name: "BEAM-E" })).toBeVisible();
+    await expect(page.locator("video")).toHaveCount(0);
   });
 });

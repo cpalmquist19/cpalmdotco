@@ -7,47 +7,59 @@ import { PANEL, PILL_BUTTON } from "./panel";
 import { ViewFocus } from "./view-focus";
 import { ViewKeys } from "./view-keys";
 
-// Building blocks for every page that fills the left column in place of the home page: a project's write-up,
-// experience, skills. A page is <View> around <ViewHeader> and <ViewBody>, with the sections below inside the body.
+// Building blocks for every subpage (/projects/[slug], /experience, /skills) rendered centered
+// inside the full-width Concept D cosmic shell.
 
 type Crumb = { href: string; label: string };
 
 /**
- * The panel itself, and its place in the shell's grid. On xl it takes the whole left column and the body scrolls inside
- * it, so the page keeps fitting the screen with the chat beside it; below that the page scrolls as a whole, with the
- * panel ahead of the chat. Views swap instantly, with no transition: the animation made switching feel sluggish.
+ * Centered reading panel framed against the drifting cosmic starfield.
+ * Keeps data-view="" and focus management intact so keyboard navigation (Esc, [, ]) works smoothly.
  */
 export function View({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
   return (
-    <section
-      aria-labelledby={labelledBy}
-      data-view=""
-      tabIndex={-1}
-      className={`${PANEL} focus:outline-none max-lg:order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 xl:min-h-0`}
-      style={{ boxShadow: "0 25px 50px -12px rgba(0,0,0,0.5), 0 0 40px -8px rgba(59,130,246,0.25)" }}
-    >
-      <ViewFocus />
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-    </section>
+    <div className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:px-7 sm:py-10 lg:py-12">
+      <section
+        aria-labelledby={labelledBy}
+        data-view=""
+        tabIndex={-1}
+        className={`${PANEL} border-[#bed7ff]/15 bg-surface/80 focus:outline-none`}
+        style={{
+          boxShadow: "0 32px 80px -16px rgba(0,0,0,0.65), 0 0 48px -12px rgba(102,217,255,0.18)",
+        }}
+      >
+        <ViewFocus />
+        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      </section>
+    </div>
   );
 }
 
 const PILL =
-  "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400";
+  "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 /**
- * Top bar: a way back to where the visitor came from, and optionally the previous and next sibling. It also wires up
- * the keyboard for the same moves (Escape, and [ and ] or the left and right arrows). The three keys are labelled together beside the way back.
+ * Top bar: a way back to where the visitor came from, and optionally the previous and next sibling.
+ * Wires Escape, [ and ] keyboard navigation.
  */
-export function ViewHeader({ back, prev, next, position }: { back: Crumb; prev?: Crumb; next?: Crumb; position?: string }) {
-  // Lit like a keyword in an editor theme: violet text and border with a soft glow that brightens when the pill is hovered
-  const kbdBase = "hidden rounded-md border px-1.5 font-mono text-[11px] font-medium leading-4 xl:inline";
+export function ViewHeader({
+  back,
+  prev,
+  next,
+  position,
+}: {
+  back: Crumb;
+  prev?: Crumb;
+  next?: Crumb;
+  position?: string;
+}) {
+  const kbdBase =
+    "hidden rounded-md border px-1.5 font-mono text-[11px] font-medium leading-4 xl:inline";
   const kbd = `${kbdBase} border-[#c084fc]/50 bg-[#a855f7]/15 text-[#e0b8ff] shadow-[0_0_10px_rgba(192,132,252,0.4),inset_0_0_6px_rgba(192,132,252,0.18)] [text-shadow:0_0_8px_rgba(217,170,255,0.7)] transition-[box-shadow,border-color] duration-150 group-hover:border-[#e879f9]/80 group-hover:shadow-[0_0_16px_rgba(232,121,249,0.6),inset_0_0_8px_rgba(232,121,249,0.25)]`;
-  // A bracket with nothing to step to (the first or last page) goes dark, because its key does nothing
   const kbdOff = `${kbdBase} border-white/10 text-slate-600`;
 
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 py-2.5 sm:px-5">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#bed7ff]/12 px-3 py-2.5 sm:px-5">
       <ViewKeys back={back.href} prev={prev?.href} next={next?.href} />
       <div className="flex items-center gap-4">
         <Link href={back.href} className={`group ${PILL}`}>
@@ -55,7 +67,6 @@ export function ViewHeader({ back, prev, next, position }: { back: Crumb; prev?:
           {back.label}
           <kbd className={kbd}>Esc</kbd>
         </Link>
-        {/* Both brackets whenever the page has siblings; the one with nowhere to go is dimmed */}
         {(prev || next) && (
           <span aria-hidden="true" className="flex items-center gap-1.5">
             <kbd className={prev ? kbd : kbdOff}>[</kbd>
@@ -65,7 +76,7 @@ export function ViewHeader({ back, prev, next, position }: { back: Crumb; prev?:
       </div>
       {(prev || next) && (
         <div className="flex items-center gap-1">
-          {position && <span className="mr-1 font-mono text-xs text-slate-500">{position}</span>}
+          {position && <span className="mr-1 font-mono text-xs text-faint">{position}</span>}
           {prev && (
             <Link href={prev.href} aria-label={`Previous: ${prev.label}`} className={PILL}>
               <ArrowLeft className="size-4" />
@@ -84,10 +95,10 @@ export function ViewHeader({ back, prev, next, position }: { back: Crumb; prev?:
   );
 }
 
-/** The reading area. Scrolls inside the panel on xl, and is part of the page's scroll below that. The thin scrollbar matches the chat's */
+/** Spacious reading body inside the centered Concept D panel */
 export function ViewBody({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-8 px-5 py-6 sm:px-8 sm:py-8 xl:min-h-0 xl:flex-1 xl:overflow-y-auto thin-scrollbar">
+    <div className="flex flex-col gap-8 px-5 py-6 sm:px-10 sm:py-10">
       {children}
     </div>
   );
@@ -106,7 +117,7 @@ export function Paragraphs({ items }: { items: string[] }) {
   return (
     <>
       {items.map((text) => (
-        <p key={text} className="text-[15px] leading-relaxed text-slate-300">
+        <p key={text} className="text-[15px] leading-relaxed text-muted">
           {text}
         </p>
       ))}
@@ -120,7 +131,7 @@ export function Bullets({ items }: { items: string[] }) {
       {items.map((text) => (
         <li
           key={text}
-          className="relative pl-5 text-[15px] leading-relaxed text-slate-300 before:absolute before:left-0 before:top-[0.68em] before:size-1.5 before:rounded-full before:bg-blue-400/70"
+          className="relative pl-5 text-[15px] leading-relaxed text-muted before:absolute before:left-0 before:top-[0.68em] before:size-1.5 before:rounded-full before:bg-accent/70"
         >
           {text}
         </li>
@@ -158,11 +169,6 @@ export function ContentSection({ section }: { section: SectionData }) {
   );
 }
 
-/**
- * Chip colors borrowed from an editor's syntax theme (keyword, function, string, number, type, variable). Each is a
- * lit pill: tinted border and fill, bright text, and a soft glow that strengthens on hover. Written out in full so
- * Tailwind can see every class.
- */
 const TONES = {
   purple:
     "border-[#c678dd]/40 bg-[#c678dd]/10 text-[#e2b6f0] shadow-[0_0_10px_rgba(198,120,221,0.22)] [text-shadow:0_0_8px_rgba(198,120,221,0.55)] hover:border-[#c678dd]/80 hover:shadow-[0_0_16px_rgba(198,120,221,0.5)]",
@@ -178,8 +184,15 @@ const TONES = {
 export type Tone = keyof typeof TONES;
 export const TONE_NAMES = Object.keys(TONES) as Tone[];
 
-/** Small pills. "tag" is the mono, uppercase label used on projects; "chip" is a lit, editor-style pill for names such as skills */
-export function TagList({ tags, variant = "tag", tone = "blue" }: { tags: string[]; variant?: "tag" | "chip"; tone?: Tone }) {
+export function TagList({
+  tags,
+  variant = "tag",
+  tone = "blue",
+}: {
+  tags: string[];
+  variant?: "tag" | "chip";
+  tone?: Tone;
+}) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {tags.map((tag) => (
@@ -187,7 +200,7 @@ export function TagList({ tags, variant = "tag", tone = "blue" }: { tags: string
           key={tag}
           className={
             variant === "tag"
-              ? "rounded-full border border-blue-400/25 bg-blue-500/10 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-accent-soft"
+              ? "rounded-full border border-accent/25 bg-accent/10 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-accent-soft"
               : `rounded-md border px-2.5 py-1 font-mono text-[13px] transition-[border-color,box-shadow] duration-150 ${TONES[tone]}`
           }
         >
@@ -198,12 +211,19 @@ export function TagList({ tags, variant = "tag", tone = "blue" }: { tags: string
   );
 }
 
-/** A vertical timeline: a rule down the left with a dot at each entry */
 export function Timeline({ children }: { children: ReactNode }) {
-  return <ol className="flex flex-col gap-7 border-l border-white/10 pl-6">{children}</ol>;
+  return <ol className="flex flex-col gap-7 border-l border-[#bed7ff]/15 pl-6">{children}</ol>;
 }
 
-export function TimelineItem({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) {
+export function TimelineItem({
+  title,
+  meta,
+  children,
+}: {
+  title: string;
+  meta?: string;
+  children: ReactNode;
+}) {
   return (
     <li className="relative flex flex-col gap-2 before:absolute before:-left-[1.9rem] before:top-[0.45rem] before:size-2.5 before:rounded-full before:border-2 before:border-accent before:bg-surface">
       <div>
@@ -215,15 +235,9 @@ export function TimelineItem({ title, meta, children }: { title: string; meta?: 
   );
 }
 
-/** A button-styled link that opens in a new tab, for a project's repository or any other outside destination */
 export function ExternalButton({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={PILL_BUTTON}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={PILL_BUTTON}>
       {children}
     </a>
   );

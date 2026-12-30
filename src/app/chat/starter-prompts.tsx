@@ -1,6 +1,7 @@
 import { SpotlightCard } from "../spotlight-card";
 
 const CHAT_PROMPTS = [
+  "How did Caleb discover 21 new gravitational lenses?",
   "How does Relay's evaluation harness work?",
   "What roles would Caleb be good at?",
   "What does Relay do, and why did Caleb build it?",

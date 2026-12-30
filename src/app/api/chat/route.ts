@@ -12,6 +12,7 @@ import { checkRate, clientId, recordStrike, reserveModelCall } from "@/lib/chat-
 import { DEFAULT_MODEL_ID, findModel, type ModelId } from "@/lib/models";
 import { isSameOrigin } from "@/lib/same-origin";
 import { CPALMDEV } from "@/content/cpalmdev";
+import { LENSES } from "@/content/lenses";
 import { QUARK } from "@/content/quark";
 import { RELAY } from "@/content/relay";
 import { RESUME } from "@/content/resume";
@@ -32,6 +33,8 @@ Resume (written by Caleb, so "I" and "my" in it mean Caleb):
 ${RESUME}
 
 Portfolio projects:
+
+${LENSES}
 
 ${RELAY}
 

@@ -39,7 +39,7 @@ export function MessageList({
       aria-live="polite"
       // Screen readers wait for the reply to finish instead of reading every chunk as it arrives
       aria-busy={isSending}
-      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4 thin-scrollbar xl:flex-[1_1_0%]"
+      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3.5 thin-scrollbar"
     >
       {messages.map((message, i) => (
         <MessageBubble
@@ -50,18 +50,18 @@ export function MessageList({
         />
       ))}
       {isSending && messages[messages.length - 1]?.role === "user" && (
-        <p className="text-sm text-slate-400">Thinking…</p>
+        <p className="font-mono text-xs text-[#66D9FF]/80 motion-safe:animate-pulse">Thinking…</p>
       )}
       {error && <p className="text-sm text-red-300">{error}</p>}
       {suggestions.length > 0 && (
-        <div className="mt-1 flex flex-col gap-2">
-          <p className="px-1 text-sm text-accent-soft">Ask next</p>
+        <div className="mt-1 flex flex-col gap-1.5">
+          <p className="px-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#66D9FF]/90">Ask next</p>
           {suggestions.map((prompt) => (
-            <SpotlightCard key={prompt} as="div" spotlightRadius={180} className="relative rounded-xl">
+            <SpotlightCard key={prompt} as="div" spotlightRadius={160} className="relative rounded-xl">
               <button
                 type="button"
                 onClick={() => onSend(prompt)}
-                className="w-full rounded-xl border border-accent/30 bg-gradient-to-br from-accent/[0.12] to-accent/[0.04] px-4 py-2.5 text-left text-sm leading-snug text-slate-100 transition-colors hover:border-blue-400/60 hover:from-accent/[0.2] hover:to-accent/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                className="w-full rounded-xl border border-[#66D9FF]/25 bg-[#66D9FF]/[0.06] px-3.5 py-2 text-left text-[13.5px] leading-snug text-[#E6F1FF] transition-colors hover:border-[#66D9FF]/55 hover:bg-[#66D9FF]/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#66D9FF]"
               >
                 {prompt}
               </button>
